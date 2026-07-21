@@ -1,0 +1,96 @@
+{
+  "lists": [
+    {
+      "title": "Backlog",
+      "position": 1
+    },
+    {
+      "title": "En cours",
+      "position": 2
+    },
+    {
+      "title": "Relecture",
+      "position": 3
+    },
+    {
+      "title": "Terminé",
+      "position": 4
+    }
+  ],
+  "cards": [
+    {
+      "content": "Ajouter la pagination sur GET /cards",
+      "position": 1,
+      "color": "#dbeafe",
+      "list_id": 1
+    },
+    {
+      "content": "Documenter les routes avec OpenAPI",
+      "position": 2,
+      "color": "#fef3c7",
+      "list_id": 1
+    },
+    {
+      "content": "Implémenter POST /lists",
+      "position": 3,
+      "color": "#dcfce7",
+      "list_id": 2
+    },
+    {
+      "content": "Valider les données reçues par l'API",
+      "position": 4,
+      "color": "#fee2e2",
+      "list_id": 2
+    },
+    {
+      "content": "Écrire les tests de DELETE /cards/:id",
+      "position": 5,
+      "color": "#ede9fe",
+      "list_id": 3
+    },
+    {
+      "content": "Configurer la connexion PostgreSQL avec Sequelize",
+      "position": 6,
+      "color": "#e0f2fe",
+      "list_id": 4
+    },
+    {
+      "content": "Créer les modèles List, Card et Tag",
+      "position": 7,
+      "color": "#f3f4f6",
+      "list_id": 4
+    }
+  ],
+  "tags": [
+    {
+      "name": "API",
+      "color": "#2563eb"
+    },
+    {
+      "name": "Base de données",
+      "color": "#16a34a"
+    },
+    {
+      "name": "Documentation",
+      "color": "#ca8a04"
+    },
+    {
+      "name": "Tests",
+      "color": "#7c3aed"
+    },
+    {
+      "name": "Prioritaire",
+      "color": "#dc2626"
+    }
+  ],
+  "card_has_tag": [
+    { "card_id": 1, "tag_id": 1 },
+    { "card_id": 2, "tag_id": 3 },
+    { "card_id": 3, "tag_id": 1 },
+    { "card_id": 4, "tag_id": 1 },
+    { "card_id": 4, "tag_id": 5 },
+    { "card_id": 5, "tag_id": 4 },
+    { "card_id": 6, "tag_id": 2 },
+    { "card_id": 7, "tag_id": 2 }
+  ]
+}

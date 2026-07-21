@@ -1,0 +1,40 @@
+### Requêtes à envoyer avec l'extension Rest Client
+
+
+### ===========================
+# List
+### ===========================
+
+
+### GET /lists
+GET http://localhost:3000/lists HTTP/1.1
+
+
+### GET /lists/1
+GET http://localhost:3000/lists/1 HTTP/1.1
+
+
+### POST /lists
+POST http://localhost:3000/lists HTTP/1.1
+content-type: application/json
+
+{
+  "title": "Test nouvelle liste",
+  "position": 7
+}
+
+
+### UPDATE /lists/1
+PATCH http://localhost:3000/lists/1 HTTP/1.1
+content-type: application/json
+
+{
+  "title": "Test patch liste 1",
+  "position": 42
+}
+
+
+### DELETE /lists/1
+DELETE http://localhost:3000/lists/1 HTTP/1.1
+
+

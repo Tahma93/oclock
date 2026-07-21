@@ -1,0 +1,38 @@
+### Requêtes à envoyer avec l'extension Rest Client
+
+
+### GET /health
+GET http://localhost:3000/health HTTP/1.1
+
+### ===========================
+# GET avancés
+### ===========================
+
+
+### GET /cards By list.id
+GET http://localhost:3000/lists/2/cards HTTP/1.1
+
+
+### GET /cards With tags --> include=tags
+GET http://localhost:3000/cards/3?include=tags HTTP/1.1
+
+
+### GET /tags By card.id
+GET http://localhost:3000/cards/5/tags HTTP/1.1
+
+
+### Get /lists With cards --> include=cards 
+GET http://localhost:3000/lists?include=cards HTTP/1.1
+
+
+### Get /lists/2 With cards --> include=cards 
+GET http://localhost:3000/lists/2?include=cards HTTP/1.1
+
+
+### Get /lists With cards And tags --> include=cards.tags 
+GET http://localhost:3000/lists?include=cards.tags HTTP/1.1
+
+
+### Get /lists/2 With cards And tags --> include=cards.tags 
+GET http://localhost:3000/lists/2?include=cards.tags HTTP/1.1
+

@@ -1,0 +1,28 @@
+### Requêtes à envoyer avec l'extension Rest Client
+
+
+### ===========================
+# Card Tag
+### ===========================
+
+
+### Ajouter un tag à une card
+POST http://localhost:3000/cards/3/tags
+content-type: application/json
+
+{
+  "id": 2
+}
+
+
+### Changer tous les tags d'une card
+PUT http://localhost:3000/cards/3/tags
+content-type: application/json
+
+{
+  "ids": [1, 2, 3]
+}
+
+
+### Supprimer un tag d'une card
+DELETE http://localhost:3000/cards/3/tags/1
