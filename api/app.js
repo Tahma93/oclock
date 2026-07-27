@@ -54,8 +54,4 @@ app.use(errorController.route404);
 // Toutes les routes qui lancent une erreur gérées par ce controller
 app.use(errorController.errorHandler);
 
-// Start server
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`🚀 oKanban app started at http://localhost:${PORT}`);
-});
+export default app
