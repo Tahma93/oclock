@@ -1,10 +1,18 @@
-import { resolve } from 'node:path';
+/**
+ * ============================================
+ * ENVIRONNEMENT DE TEST
+ * ============================================
+ * Chargé en premier via : mocha --require test.env.js
+ *
+ * Charge .env.test (PORT, DATABASE_URL, JWT_SECRET dédiés aux tests)
+ * au lieu du .env de développement / production.
+ */
+import { resolve } from "node:path";
 import { cwd } from "node:process";
-import { config } from 'dotenv';
+import { config } from "dotenv";
 
-
-// En gros, ca permet de préciser au serveur de test d'aller chercher les variable d'env dans le .env.test et pas le .env tout court
+// path explicite vers .env.test (pas le .env par défaut)
 config({ path: resolve(cwd(), ".env.test") });
 
-// Désactive les logs SQL Sequelize pendant les tests
+// NODE_ENV=test → sequelize-client désactive les logs SQL pendant les tests
 process.env.NODE_ENV ??= "test";

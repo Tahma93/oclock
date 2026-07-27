@@ -1,39 +1,45 @@
-// createServer permet de lancer un serveur en partant d'une app, d'une configuration
+/**
+ * ============================================
+ * HOOKS MOCHA — cycle de vie des tests API
+ * ============================================
+ * Chargé via : mocha --require test.hook.js
+ *
+ * Les mochaHooks s'exécutent automatiquement autour de TOUS les tests *.spec.test.js
+ * (tests fonctionnels / intégration).
+ */
+// createServer permet de lancer un serveur HTTP à partir d'une app Express
 import { createServer } from "node:http";
 import sequelize from "./models/sequelize-client.js";
-// app ici ne lance plus le serveur, on l'a déplacé dans index.js
-// Par contre il contient toute la configuration du serveur, donc les routes, les middleware etc
+// app contient routes + middlewares, mais ne démarre plus le serveur (c'est index.js en prod)
 import app from "./app.js";
 
 let server;
 
-// Ici on met en place des "Hooks", des actions qui seront effectuées avant et apres les tests
 export const mochaHooks = {
-    // Avant tout les tests
+    // Avant TOUTE la suite de tests (une seule fois)
     async beforeAll() {
-        // On synchronise la BD (pour créer les tables)
+        // Crée les tables en BDD de test (sync Sequelize)
         await sequelize.sync();
-        // On crée le serveur a partir de la configuration dans app.js
+        // Lance le serveur de test sur le PORT de .env.test
         server = createServer(app);
-        // et on lance le serveur sur le port spécifié
         server.listen(process.env.PORT);
     },
 
-    // Apres tous les tests
+    // Après TOUTE la suite de tests (une seule fois)
     async afterAll() {
-
-        // On ferme le serveur
+        // Ferme le serveur HTTP
         await server.close();
 
-        //On supprime toute la DB
+        // Supprime toutes les tables de la BDD de test
         await sequelize.drop({ cascade: true, force: true });
 
-        // et on ferme la connexion a la DB
+        // Ferme le pool de connexions Sequelize
         await sequelize.close();
     },
 
-    // Se lance avant chaque test
+    // Avant CHAQUE test (it) → BDD propre, pas d'effet de bord entre tests
     async beforeEach() {
+        // Vide toutes les tables (garde la structure)
         await sequelize.truncate({ cascade: true, force: true });
-    }
-}
+    },
+};

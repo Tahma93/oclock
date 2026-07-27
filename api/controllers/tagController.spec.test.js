@@ -1,14 +1,33 @@
+/**
+ * ============================================
+ * TESTS FONCTIONNELS (intégration API) — Tags
+ * ============================================
+ * On ne teste PAS une fonction isolée : on passe par HTTP (fetch)
+ * vers le serveur Express lancé par test.hook.js.
+ * Ça vérifie routes + middlewares (auth, Joi) + contrôleur + BDD.
+ *
+ * Prérequis Mocha (package.json) :
+ *   --require test.env.js   → charge .env.test + NODE_ENV=test
+ *   --require test.hook.js  → sync BDD, démarre le serveur, truncate entre chaque test
+ * auth.helper.js            → recrée admin + membre + JWT avant chaque test
+ */
 import { describe, it } from "mocha";
 import { expect } from "chai";
 import { Tag, Card, List } from "../models/index.js";
-// J'importe les JWT pour authentifier mes requetes d'API
+// JWT pré-générés : userToken = admin, memberToken = simple user
 import { userToken, memberToken } from "../tests/integration/auth.helper.js";
 
+// URL de base du serveur de test (PORT vient de .env.test)
 const apiBaseUrl = `http://localhost:${process.env.PORT}`;
 
+/**
+ * Construit les headers HTTP pour les requêtes authentifiées.
+ * @param {string} token - JWT à envoyer (admin par défaut)
+ * @param {boolean} withJson - true pour POST/PATCH (Content-Type: application/json)
+ */
 function authHeaders(token = userToken, withJson = false) {
     const headers = {
-        // Bien penser à mettre le token JWT dans la requete pour passer les middleware d'auth
+        // Sans ce header Authorization, isAllowed() renvoie 401
         Authorization: `Bearer ${token}`,
     };
     if (withJson) {
@@ -17,24 +36,33 @@ function authHeaders(token = userToken, withJson = false) {
     return headers;
 }
 
+/**
+ * Convertit une instance Sequelize en plain object JSON.
+ * Nécessaire pour comparer avec deep.equal : les dates deviennent des strings ISO,
+ * comme dans la réponse HTTP de l'API.
+ */
 function json(modelInstance) {
     return JSON.parse(JSON.stringify(modelInstance.toJSON()));
 }
 
+// describe = suite de tests regroupés par thème / endpoint
 describe("Tags endpoint", () => {
 
+    // ---------- GET /tags ----------
     describe("[GET] /tags", () => {
         it("should return all tags", async () => {
+            // Arrange : préparer la BDD
             const tag0 = await Tag.create({ name: "Tag0" });
             const tag1 = await Tag.create({ name: "Tag1" });
 
+            // Act : appeler l'API
             const response = await fetch(`${apiBaseUrl}/tags/`, {
                 headers: authHeaders(),
             });
 
             expect(response.status).to.equal(200);
 
-            // tags ici est un tableau qu'on récupère depuis l'API
+            // tags = tableau JSON renvoyé par l'API
             const tags = await response.json();
 
             expect(tags).to.have.lengthOf(2);
@@ -43,6 +71,7 @@ describe("Tags endpoint", () => {
         });
 
         it("should return an empty array when there is no tag", async () => {
+            // Table vide après truncate → []
             const response = await fetch(`${apiBaseUrl}/tags/`, {
                 headers: authHeaders(),
             });
@@ -52,6 +81,7 @@ describe("Tags endpoint", () => {
         });
 
         it("should return 401 without token", async () => {
+            // Pas de header Authorization → middleware auth
             const response = await fetch(`${apiBaseUrl}/tags/`);
 
             expect(response.status).to.equal(401);
@@ -60,11 +90,12 @@ describe("Tags endpoint", () => {
         });
     });
 
+    // ---------- GET /tags/:id ----------
     describe("[GET] /tags/:id", () => {
         it("should return one tag", async () => {
             const tag = await Tag.create({ name: "tag" });
 
-            // On utilise tag.id dynamiquement (les ids ne sont pas garantis après un truncate)
+            // Toujours utiliser tag.id : après truncate les ids auto-incrémentés changent
             const response = await fetch(`${apiBaseUrl}/tags/${tag.id}`, {
                 headers: authHeaders(),
             });
@@ -74,6 +105,7 @@ describe("Tags endpoint", () => {
         });
 
         it("should return 404 when tag does not exist", async () => {
+            // Id inexistant → HttpError dans BaseController.getById
             const response = await fetch(`${apiBaseUrl}/tags/99999`, {
                 headers: authHeaders(),
             });
@@ -84,6 +116,7 @@ describe("Tags endpoint", () => {
         });
 
         it("should return 400 when id is invalid", async () => {
+            // validateId refuse les ids non numériques
             const response = await fetch(`${apiBaseUrl}/tags/abc`, {
                 headers: authHeaders(),
             });
@@ -94,8 +127,10 @@ describe("Tags endpoint", () => {
         });
     });
 
+    // ---------- GET /cards/:id/tags (tags d'une carte) ----------
     describe("[GET] /cards/:id/tags", () => {
         it("should return tags belonging to a card", async () => {
+            // Une Card a besoin d'une List (FK list_id)
             const list = await List.create({ title: "Liste test", position: 1 });
             const card = await Card.create({
                 content: "Carte test",
@@ -104,6 +139,7 @@ describe("Tags endpoint", () => {
             });
             const tag0 = await Tag.create({ name: "Urgent", color: "#ff0000" });
             const tag1 = await Tag.create({ name: "Backend", color: "#00ff00" });
+            // Association N-N via la table pivot card_has_tag
             await card.addTags([tag0, tag1]);
 
             const response = await fetch(`${apiBaseUrl}/cards/${card.id}/tags`, {
@@ -145,6 +181,7 @@ describe("Tags endpoint", () => {
         });
     });
 
+    // ---------- POST /tags (création — réservé admin) ----------
     describe("[POST] /tags", () => {
         it("should create one tag", async () => {
             const body = {
@@ -153,17 +190,18 @@ describe("Tags endpoint", () => {
 
             const response = await fetch(`${apiBaseUrl}/tags`, {
                 method: "POST",
-                headers: authHeaders(userToken, true),
-                // Contenu de la request doit etre transformé en chaine de charactere avec JSON.stringify
-                // Envoyer un object directement ne fonctionne pas
+                headers: authHeaders(userToken, true), // admin + JSON
+                // Contenu de la request doit être transformé en chaîne avec JSON.stringify
+                // Envoyer un objet JS directement ne fonctionne pas avec fetch
                 body: JSON.stringify(body),
             });
 
+            // 201 Created = ressource créée
             expect(response.status).to.equal(201);
 
             const createdTag = await response.json();
             expect(createdTag.name).to.equal("Nouveau Tag");
-            // couleur par défaut du modèle
+            // Couleur par défaut définie sur le modèle Tag
             expect(createdTag.color).to.equal("#ffffff");
         });
 
@@ -181,6 +219,7 @@ describe("Tags endpoint", () => {
         });
 
         it("should return 400 when name is missing", async () => {
+            // Joi : name est required
             const response = await fetch(`${apiBaseUrl}/tags`, {
                 method: "POST",
                 headers: authHeaders(userToken, true),
@@ -191,6 +230,7 @@ describe("Tags endpoint", () => {
         });
 
         it("should return 400 when name is too short", async () => {
+            // Joi : name.min(3) (ou règle équivalente du middleware tag)
             const response = await fetch(`${apiBaseUrl}/tags`, {
                 method: "POST",
                 headers: authHeaders(userToken, true),
@@ -201,6 +241,7 @@ describe("Tags endpoint", () => {
         });
 
         it("should return 400 when color is invalid", async () => {
+            // Joi : color doit être un hex (#rrggbb), pas un nom CSS
             const response = await fetch(`${apiBaseUrl}/tags`, {
                 method: "POST",
                 headers: authHeaders(userToken, true),
@@ -211,6 +252,7 @@ describe("Tags endpoint", () => {
         });
 
         it("should return 403 when user is not admin", async () => {
+            // isAllowed('admin') → un membre simple n'a pas le droit de créer
             const response = await fetch(`${apiBaseUrl}/tags`, {
                 method: "POST",
                 headers: authHeaders(memberToken, true),
@@ -223,6 +265,7 @@ describe("Tags endpoint", () => {
         });
     });
 
+    // ---------- PATCH /tags/:id ----------
     describe("[PATCH] /tags/:id", () => {
         it("should update tag name", async () => {
             const tag = await Tag.create({ name: "Ancien nom" });
@@ -251,6 +294,7 @@ describe("Tags endpoint", () => {
             expect(response.status).to.equal(200);
             const updatedTag = await response.json();
             expect(updatedTag.color).to.equal("#abcdef");
+            // Le name ne doit pas avoir changé
             expect(updatedTag.name).to.equal("Tag coloré");
         });
 
@@ -263,10 +307,12 @@ describe("Tags endpoint", () => {
 
             expect(response.status).to.equal(404);
             const body = await response.json();
+            // Message issu de BaseController.updateById
             expect(body.message).to.equal("Aucun tag modifié");
         });
 
         it("should return 400 when body has neither name nor color", async () => {
+            // Joi .or("name", "color") : au moins un des deux champs requis
             const tag = await Tag.create({ name: "Tag patch" });
 
             const response = await fetch(`${apiBaseUrl}/tags/${tag.id}`, {
@@ -291,6 +337,7 @@ describe("Tags endpoint", () => {
         });
     });
 
+    // ---------- DELETE /tags/:id (réservé admin) ----------
     describe("[DELETE] /tags/:id", () => {
         it("should delete one tag", async () => {
             const tag = await Tag.create({ name: "A supprimer" });
@@ -300,9 +347,10 @@ describe("Tags endpoint", () => {
                 headers: authHeaders(),
             });
 
+            // 204 No Content : succès sans body
             expect(response.status).to.equal(204);
 
-            // Vérifie que le tag n'existe plus en BDD
+            // Double vérif côté BDD : la ligne a bien disparu
             const deleted = await Tag.findByPk(tag.id);
             expect(deleted).to.be.null;
         });
@@ -319,6 +367,7 @@ describe("Tags endpoint", () => {
         });
 
         it("should return 400 when id is invalid", async () => {
+            // id = 0 est refusé par validateId
             const response = await fetch(`${apiBaseUrl}/tags/0`, {
                 method: "DELETE",
                 headers: authHeaders(),
