@@ -8,8 +8,12 @@ import { Sequelize } from "sequelize";
 // import dotenv pour lire le fichier .env
 import "dotenv/config";
 
+const isTest = process.env.NODE_ENV === "test";
+
 // On récupère la string DATABASE_URL écrite dans le .env
 const sequelize = new Sequelize(process.env.DATABASE_URL, {
+  // Pas de logs SQL pendant les tests
+  logging: !isTest && console.log,
   // define configure le comportement par défaut de Sequelize
   define: {
     // Une convention pour que Sequelize ne mette pas les noms de table au pluriel
@@ -23,7 +27,9 @@ const sequelize = new Sequelize(process.env.DATABASE_URL, {
 
 try {
   await sequelize.authenticate();
-  console.log("Connection has been established successfully.");
+  if (!isTest) {
+    console.log("Connection has been established successfully.");
+  }
 } catch (error) {
   console.error("Unable to connect to the database:", error);
 }
