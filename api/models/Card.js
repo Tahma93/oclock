@@ -16,7 +16,6 @@ const Card = sequelize.define(
     position: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      unique: true,
     },
     color: {
       type: DataTypes.STRING(7),

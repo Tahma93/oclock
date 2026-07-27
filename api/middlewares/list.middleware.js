@@ -42,6 +42,28 @@ export function validateListUpdate(req, res, next) {
 
   // 3. s'il y a une erreur, on lance un exception qui sera capturée par le error controller
   if (error) {
+    console.warn(`ERROR Middleware --> validateListUpdate: ${error.message}`)
+    throw new HttpError(error.message, 400);
+  }
+
+  // Ici tout est ok, on passe au middleware suivant
+  next();
+}
+
+// Middleware pour valider le body d'une request PATCH
+export function validateListUpdatePosition(req, res, next) {
+  // 1. on utilise Joi pour valider le contenu du JSON bady pour la requête
+  // Définition du JSON attendu
+  const schema = Joi.object({
+    position: Joi.number().required(),
+  })
+
+  // 2. Validation du JSON body de la requête
+  const { error, value } = schema.validate(req.body);
+
+  // 3. s'il y a une erreur, on lance un exception qui sera capturée par le error controller
+  if (error) {
+    console.warn(`ERROR Middleware --> validateListUpdatePosition: ${error.message}`)
     throw new HttpError(error.message, 400);
   }
 

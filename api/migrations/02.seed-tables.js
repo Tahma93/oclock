@@ -1,8 +1,9 @@
 // seed.js
 import sequelize from "../models/sequelize-client.js";
-import { List, Card, Tag } from "../models/index.js";
+import { List, Card, Tag, User, Role } from "../models/index.js";
+import argon2 from "argon2";
 
-// Import des json pour seed la BDD
+// Impor∏t des json pour seed la BDD
 import data from "./dataset.json" with { type: "json" };
 
 async function seed() {
@@ -25,6 +26,45 @@ async function seed() {
     // Tags
     console.log("Seeding Tags...");
     const tags = await Tag.bulkCreate(data.tags, { returning: true });
+
+    // Roles
+    console.log("Seeding Roles...");
+    const roles = await Role.bulkCreate(data.roles, { returning: true });
+
+    // Users 
+    console.log("Seeding Users...");
+    // data.users --> contient le tableau users déclaré dans JSON
+    for (let userJson of data.users) { // parcours 1 à 1 tous les éléments du tableau users
+      const hashMotDePasse = await argon2.hash(userJson.password); // calcul le hash du mot de passe
+      userJson.password = hashMotDePasse; // remplace password par le hash du mot de passe
+      // insérer user dans la BDD --> user contient 1 par 1 chaque élément du tableau 
+      // on utiliser la modèle sequelize User et sa méthode static create pour insérer user dans la BDD
+      await User.create(userJson);
+    }
+
+    let myUser;
+    let myRole;
+
+    for (let userRole of data.user_has_role) {
+      // Première itération: userRole = { "user_id": 1, "role_id": 1 },
+      myUser = await User.findByPk(userRole.user_id);
+
+      if (!myUser) {
+        throw new Error("⚠️ User not found: " + userRole.user_id);
+      }
+
+      myRole = await Role.findByPk(userRole.role_id);
+
+      if (!myRole) {
+        throw new Error("⚠️ Role not found: " + userRole.role_id);
+      }
+
+      // Insertion des users dans le tableau role sur la base de la relation hasMany établie dans index.js
+      // 1 Role has many User --> 1 role a une liste de User
+      // Ajoute myUser à la liste des User de myRole
+      await myRole.addUser(myUser);
+    }
+
 
     // Relation Card <-> Tag : on va lire card_has_tag du fichier JSON
     // C'est une liste, chaque élément contient deux valeurs : card_id = id de Card et tag_id = id de Tag

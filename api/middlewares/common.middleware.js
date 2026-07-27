@@ -12,6 +12,8 @@ export function validateId(req, res, next) {
     return next();
   }
 
+  console.warn(`ERROR Middleware --> validateID id invalid`);
+
   // cas par défaut : ID invalide
   throw new HttpError("Id Invalid", 400);
 }

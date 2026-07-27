@@ -12,20 +12,23 @@ import {
   validateTagUpdate,
 } from "../middlewares/tag.middleware.js";
 
+import { isAllowed } from "../middlewares/auth.middleware.js";
+
 const router = Router();
 
 // Get tags
 // préfixe /tags et configuré dans app.js
-router.get("/tags/", tagController.getAll);
-router.get("/tags/:id", validateId, tagController.getById);
+router.get("/tags/", isAllowed(), tagController.getAll);
+
+router.get("/tags/:id", isAllowed(), validateId, tagController.getById);
 
 // renvoyer tous les Tag appartiennent à une Card
-router.get("/cards/:id/tags", validateId, tagController.getByCardId);
+router.get("/cards/:id/tags", isAllowed(), validateId, tagController.getByCardId);
 
-router.post("/tags/", validateTagCreate, tagController.create);
+router.post("/tags/", isAllowed('admin'), validateTagCreate, tagController.create);
 
-router.patch("/tags/:id", validateId, validateTagUpdate, tagController.updateById);
+router.patch("/tags/:id", isAllowed(), validateId, validateTagUpdate, tagController.updateById);
 
-router.delete("/tags/:id", validateId, tagController.deleteById);
+router.delete("/tags/:id", isAllowed('admin'), validateId, tagController.deleteById);
 
 export default router;

@@ -7,7 +7,7 @@
 
 
 ### Ajouter un tag à une card
-POST http://localhost:3000/cards/3/tags
+POST http://localhost:3000/cards/3/tags HTTP/1.1
 content-type: application/json
 
 {
@@ -16,7 +16,7 @@ content-type: application/json
 
 
 ### Changer tous les tags d'une card
-PUT http://localhost:3000/cards/3/tags
+PUT http://localhost:3000/cards/3/tags HTTP/1.1
 content-type: application/json
 
 {
@@ -25,4 +25,4 @@ content-type: application/json
 
 
 ### Supprimer un tag d'une card
-DELETE http://localhost:3000/cards/3/tags/1
+DELETE http://localhost:3000/cards/3/tags/1 HTTP/1.1

@@ -3,6 +3,8 @@
 import List from "./List.js";
 import Card from "./Card.js";
 import Tag from "./Tag.js";
+import User from "./User.js";
+import Role from "./Role.js";
 
 // ==============
 // Association 1 - N (One To Many)
@@ -78,5 +80,20 @@ Tag.belongsToMany(Card, {
   as: "cards",
 });
 
+
+// =========
+// Association User <-> Role
+// =========
+
+Role.hasMany(User, {
+    foreignKey: "role_id",
+    as: "users", // Role.users
+})
+
+User.belongsTo(Role, {
+    foreignKey: "role_id",
+    as: "role", // User.role
+})
+
 // Ici on fait l'export des Modèles enrichit de leurs relations entre eux eux
-export { List, Card, Tag };
+export { List, Card, Tag, User, Role };

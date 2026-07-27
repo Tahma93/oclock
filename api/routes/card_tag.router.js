@@ -13,6 +13,9 @@ import {
   validateCardTagList,
 } from "../middlewares/card_tag.middleware.js";
 
+import { isAllowed } from "../middlewares/auth.middleware.js";
+
+
 const router = Router();
 
 // Ajouter un tag existant dans la liste d'une carte existant
@@ -22,6 +25,7 @@ const router = Router();
 // l'id du tag à ajouter est dans le body de la requete : { id : <id du tag> }
 router.post(
   "/cards/:id/tags",
+  isAllowed(),
   validateId,
   validateCardTagId,
   cardTagController.addTag,
@@ -33,6 +37,7 @@ router.post(
 // Les id des tags à ajouter sont dans le body de la requete : { ids: [ id des tags ] }
 router.put(
   "/cards/:id/tags",
+  isAllowed(),
   validateId,
   validateCardTagList,
   cardTagController.updateTagList,
@@ -43,6 +48,7 @@ router.put(
 // l'id du tag est dans l'URL :idTag
 router.delete(
   "/cards/:idCard/tags/:idTag",
+  isAllowed(),
   validateIdCardAndIdTag,
   cardTagController.deleteTag,
 );

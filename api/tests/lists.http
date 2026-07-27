@@ -8,10 +8,11 @@
 
 ### GET /lists
 GET http://localhost:3000/lists HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE3ODQ4OTczMzcsImV4cCI6MTc4NDkwMDkzN30.NgZMpUG0hUmgpB8XUN3mp5pHFip6p9XBa-DoZnzK8Jc
 
 
-### GET /lists/1
-GET http://localhost:3000/lists/1 HTTP/1.1
+### GET /lists/2
+GET http://localhost:3000/lists/2 HTTP/1.1
 
 
 ### POST /lists
@@ -19,14 +20,15 @@ POST http://localhost:3000/lists HTTP/1.1
 content-type: application/json
 
 {
-  "title": "Test nouvelle liste",
-  "position": 7
+  "title": "$1, $2, $3, $4); DROP TABLE \"lists\" --",
+  "position": 45
 }
 
 
 ### UPDATE /lists/1
 PATCH http://localhost:3000/lists/1 HTTP/1.1
 content-type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE3ODQ4MTk2OTgsImV4cCI6MTc4NDgyMzI5OH0.sBP5Jtbse-7jvcaxeJMHL1kHC3x9lHG9Z1KoUsK172Q
 
 {
   "title": "Test patch liste 1",
@@ -34,7 +36,16 @@ content-type: application/json
 }
 
 
+### UPDATE /lists/1/position
+PATCH http://localhost:3000/lists/1/position HTTP/1.1
+content-type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE3ODQ4MTk2OTgsImV4cCI6MTc4NDgyMzI5OH0.sBP5Jtbse-7jvcaxeJMHL1kHC3x9lHG9Z1KoUsK172Q
+
+{
+  "position": 42
+}
+
 ### DELETE /lists/1
-DELETE http://localhost:3000/lists/1 HTTP/1.1
+DELETE http://localhost:3000/lists/15 HTTP/1.1
 
 

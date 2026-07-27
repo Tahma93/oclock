@@ -40,11 +40,15 @@ class CardController extends BaseController {
   };
 
   getByListId = async (req, res, next) => {
+
+    const options = this.getRequestOptions(req);
+
     // SELECT récupérer uniquement toutes les cartes d'une liste, sans la liste
     const results = await Card.findAll({
       where: {
         list_id: req.params.id,
       },
+      include: options,
     });
 
     // Renvois la réponse code 200 avec tous les résultats de la requete SQL au format JSON

@@ -1,0 +1,23 @@
+### POST register
+POST http://localhost:3000/auth/register HTTP/1.1
+Content-Type: application/json
+
+{
+    "username": "Denis",
+    "password": "az"
+}
+
+### POST login
+POST http://localhost:3000/auth/login HTTP/1.1
+Content-Type: application/json
+
+{
+    "username": "Bertrand",
+    "password": "azertyuiop"
+}
+
+
+### GET Me
+GET http://localhost:3000/auth/me HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE3ODQ4MTk2OTgsImV4cCI6MTc4NDgyMzI5OH0.sBP5Jtbse-7jvcaxeJMHL1kHC3x9lHG9Z1KoUsK172Q

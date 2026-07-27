@@ -1,0 +1,44 @@
+
+### POST mistral prompt
+POST https://api.mistral.ai/v1/chat/completions HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer ha ha ha
+
+{
+    "model": "mistral-large-latest",
+    "messages": [
+        {
+            "role": "user",
+            "content": "Who is the best French painter? Answer in one short sentence."
+        }
+    ]
+}
+
+
+### POST prompt oKanban API
+POST http://localhost:3000/prompt
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE3ODQ5MDI0MTEsImV4cCI6MTc4NDkwNjAxMX0.ox_EurGDvUtM0JXPX98zKyz5NgLjrSNJdwdNdd8ttEk
+
+{
+    "prompt": "Test de ma clé d'API ?"
+}
+
+### POST spellcheck oKanban API
+POST http://localhost:3000/spellcheck
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE3ODQ5MDI0MTEsImV4cCI6MTc4NDkwNjAxMX0.ox_EurGDvUtM0JXPX98zKyz5NgLjrSNJdwdNdd8ttEk
+
+{
+    "text": "Mon text bi1 écri"
+}
+
+### POST translate oKanban API
+POST http://localhost:3000/translate
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE3ODQ5MDI0MTEsImV4cCI6MTc4NDkwNjAxMX0.ox_EurGDvUtM0JXPX98zKyz5NgLjrSNJdwdNdd8ttEk
+
+{
+    "text": "Mon texte bien écrit.",
+    "lang": "it"
+}

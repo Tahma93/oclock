@@ -16,7 +16,7 @@ class BaseController {
   // Une méthode à "remplir" dans les classes filles pour paramétrer les informations à renvoyer lors des GET
   // -----------
   getRequestOptions(req) {
-    // TODO : implémenter cette fonction dans les classes filles
+    // TODO : implémenter cette méthode dans les classes filles
     return [];
   }
 

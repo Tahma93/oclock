@@ -23,7 +23,7 @@
 
     // find the card in the lists
     const listHoldingCard = lists.find((list) =>
-      list.cards.find((card) => card.id === cardId)
+      list.cards.find((card) => card.id === cardId),
     );
 
     const card = listHoldingCard.cards.find((card) => card.id === cardId);
@@ -127,87 +127,90 @@
   <div class="flex justify-between items-center relative pb-2">
     <div>
       <h2>
-        <!-- Faille XSS : retirer le @html-->
-        {@html list.title}
+        {list.title}
       </h2>
     </div>
-    <!-- {#if authStore.user.role.name === "admin"} -->
-    <div
-      class={`flex gap-2 absolute right-0 items-center h-ful ${hovered ? "opacity-100" : "opacity-0"}`}
-    >
-      <button
-        onclick={() => openModal(`edit-list-${list.id}`)}
-        class="bg-yellow-500 text-white px-2 py-1 rounded"
+    {#if authStore.user.role.name === "admin"}
+      <div
+        class={`flex gap-2 absolute right-0 items-center h-ful ${hovered ? "opacity-100" : "opacity-0"}`}
       >
-        <Pen />
-      </button>
-      <button
-        onclick={() => openModal(`confirm-delete-list-${list.id}`)}
-        class="bg-red-500 text-white px-2 py-1 rounded"
-      >
-        <Trash2 />
-      </button>
-      <button
-        onclick={() => openModal(`add-card-${list.id}`)}
-        class="flex bg-blue-500 text-white px-2 py-1 rounded"
-      >
-        <Plus /> Add Card
-      </button>
-    </div>
-    <ModalForm
-      title="Modifier la liste"
-      modalId={`edit-list-${list.id}`}
-      msg=""
-    >
-      <div class="flex flex-col gap-2">
-        <form onsubmit={editList}>
-          <input
-            type="text"
-            name="text"
-            value={list.title}
-            class="input mb-4"
-            required
-          />
-          <div class="flex justify-center">
-            <button class="bg-blue-500 text-white px-2 py-1 rounded"
-              >Modifier</button
-            >
-          </div>
-        </form>
-        <form method="dialog">
-          <div class="flex justify-center">
-            <button class="bg-red-500 text-white px-2 py-1 rounded"
-              >Annuler</button
-            >
-          </div>
-        </form>
+        <button
+          onclick={() => openModal(`edit-list-${list.id}`)}
+          class="bg-yellow-500 text-white px-2 py-1 rounded"
+        >
+          <Pen />
+        </button>
+        <button
+          onclick={() => openModal(`confirm-delete-list-${list.id}`)}
+          class="bg-red-500 text-white px-2 py-1 rounded"
+        >
+          <Trash2 />
+        </button>
+        <button
+          onclick={() => openModal(`add-card-${list.id}`)}
+          class="flex bg-blue-500 text-white px-2 py-1 rounded"
+        >
+          <Plus /> Add Card
+        </button>
       </div>
-    </ModalForm>
-    <ModalConfirm
-      modalId={`confirm-delete-list-${list.id}`}
-      msg="Confirmez que vous souhaitez supprimer cette liste"
-      handleConfirm={removeList}
-    />
-    <ModalForm title="Ajouter une carte" modalId={`add-card-${list.id}`} msg="">
-      <div class="flex flex-col gap-2">
-        <form onsubmit={addCard}>
-          <textarea class="textarea" name="text"></textarea>
-          <div class="flex justify-center">
-            <button class="bg-blue-500 text-white px-2 py-1 rounded"
-              >Ajouter</button
-            >
-          </div>
-        </form>
-        <form method="dialog">
-          <div class="flex justify-center">
-            <button class="bg-red-500 text-white px-2 py-1 rounded"
-              >Annuler</button
-            >
-          </div>
-        </form>
-      </div>
-    </ModalForm>
-    <!-- {/if} -->
+      <ModalForm
+        title="Modifier la liste"
+        modalId={`edit-list-${list.id}`}
+        msg=""
+      >
+        <div class="flex flex-col gap-2">
+          <form onsubmit={editList}>
+            <input
+              type="text"
+              name="text"
+              value={list.title}
+              class="input mb-4"
+              required
+            />
+            <div class="flex justify-center">
+              <button class="bg-blue-500 text-white px-2 py-1 rounded"
+                >Modifier</button
+              >
+            </div>
+          </form>
+          <form method="dialog">
+            <div class="flex justify-center">
+              <button class="bg-red-500 text-white px-2 py-1 rounded"
+                >Annuler</button
+              >
+            </div>
+          </form>
+        </div>
+      </ModalForm>
+      <ModalConfirm
+        modalId={`confirm-delete-list-${list.id}`}
+        msg="Confirmez que vous souhaitez supprimer cette liste"
+        handleConfirm={removeList}
+      />
+      <ModalForm
+        title="Ajouter une carte"
+        modalId={`add-card-${list.id}`}
+        msg=""
+      >
+        <div class="flex flex-col gap-2">
+          <form onsubmit={addCard}>
+            <textarea class="textarea" name="text"></textarea>
+            <div class="flex justify-center">
+              <button class="bg-blue-500 text-white px-2 py-1 rounded"
+                >Ajouter</button
+              >
+            </div>
+          </form>
+          <form method="dialog">
+            <div class="flex justify-center">
+              <button class="bg-red-500 text-white px-2 py-1 rounded"
+                >Annuler</button
+              >
+            </div>
+          </form>
+        </div>
+      </ModalForm>
+    {/if}
   </div>
   <div
     use:dndzone={{ items: list.cards, type: "card" }}
@@ -220,3 +223,7 @@
     {/each}
   </div>
 </div>
+
+<style>
+  /* Add style here */
+</style>

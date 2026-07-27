@@ -1,0 +1,14 @@
+### Requêtes à envoyer avec l'extension Rest Client
+
+### GET /cards
+GET http://localhost:3000/cards/4 HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE3ODQ4MjEwODksImV4cCI6MTc4NDgyNDY4OX0.44drn1E9pGNMAOzqYylO0DoExPEV1NOBfuTSDf5s1Oo
+
+### Update /cards
+PATCH http://localhost:3000/cards/4 HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE3ODQ4MjI1MzUsImV4cCI6MTc4NDgyNjEzNX0.Dk1JAuT_bDB8ZLod9c5IfaGxXE_l3TbzUvFb6MnsTdQ
+Content-Type: application/json
+
+{
+    "list_id": 1
+}

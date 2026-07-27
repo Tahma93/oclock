@@ -3,13 +3,18 @@ export const authStore = $state({ user: null, token: null });
 export const setAuth = (user, token) => {
   authStore.user = user;
   authStore.token = token;
-  // TODO save user and token into localStorage
+
+  // TODO ne pas utiliser de localStorage en prod !
+  localStorage.setItem('token', token);
+  localStorage.setItem('user', JSON.stringify(user)); // user est un objet JSON, on enregistre QUE des string dans un localStorage
 };
 
 export const clearAuth = () => {
   authStore.user = null;
   authStore.token = null;
-  // TODO clear localStorage
+  
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
 };
 
 export const getAuth = () => {

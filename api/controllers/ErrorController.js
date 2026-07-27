@@ -2,9 +2,9 @@ import HttpError from "../utils/HttpError.js";
 
 class ErrorController {
   errorHandler = async (err, req, res, next) => {
-    console.error(`Error Message: ${err.message}`);
-    // affiche la stack complète de l'erreur
-    console.error(`Stack Trace: ${err.stack}`);
+    
+    // console.error(`Error Message: ${err.message}`); // XXX affiche le message d'erreur
+    // console.error(`Stack Trace: ${err.stack}`); // XXX affiche la stack complète de l'erreur
 
     // instanceof : est-ce que err est une instance de HttpError ?
     // retourne un bool vrai si err est une instance de HttpError
@@ -25,7 +25,7 @@ class ErrorController {
       // si err.parent existe: récupérer le message du parent --> err.parent?.message
       // dans le cas d'une erreur SQL err.parent.message contient l'erreur SQL
       // si err.parent n'existe pas, alors récupérer le message de err --> ?? err.message
-      message: "Internal Server Error: " + err.parent?.message ?? err.message,
+      message: "Internal Server Error: " + (err.parent?.message ?? err.message),
     });
   };
 

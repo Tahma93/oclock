@@ -25,8 +25,8 @@ GET http://localhost:3000/cards/5/tags HTTP/1.1
 GET http://localhost:3000/lists?include=cards HTTP/1.1
 
 
-### Get /lists/2 With cards --> include=cards 
-GET http://localhost:3000/lists/2?include=cards HTTP/1.1
+### Get /lists/1 With cards --> include=cards 
+GET http://localhost:3000/lists/1?include=cards HTTP/1.1
 
 
 ### Get /lists With cards And tags --> include=cards.tags 
@@ -36,3 +36,7 @@ GET http://localhost:3000/lists?include=cards.tags HTTP/1.1
 ### Get /lists/2 With cards And tags --> include=cards.tags 
 GET http://localhost:3000/lists/2?include=cards.tags HTTP/1.1
 
+
+### Get /lists/2/cards?include=tags With cards By ListId include tags --> include=tags 
+GET http://localhost:3000/lists/2/cards?include=tags HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpYXQiOjE3ODQ5MDU0NzQsImV4cCI6MTc4NDkwOTA3NH0.fPx-YBPjAoHn01YpYFXJ9VbjOmEntBHkQdKFwGE8JQk

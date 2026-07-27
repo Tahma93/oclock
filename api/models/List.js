@@ -16,7 +16,7 @@ const List = sequelize.define(
     position: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      unique: true,
+      // unique: true, // XXX pour le front lors d'un drag n drop, deux listes ont la même position !
     },
   },
   { tableName: "list", },

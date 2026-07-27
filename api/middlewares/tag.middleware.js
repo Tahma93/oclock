@@ -38,7 +38,7 @@ export const validateTagUpdate = (req, res, next) => {
     color: Joi.string()
       .trim()
       .pattern(/^#[0-9a-fA-F]{6}$/),
-  }).or("content", "color");
+  }).or("name", "color");
 
   // Vérification des données dans le body
   const { error, value } = createTagSchema.validate(req.body);
